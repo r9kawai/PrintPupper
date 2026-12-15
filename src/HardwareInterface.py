@@ -1,22 +1,35 @@
+from ConfigEx import ConfigEx
 import math
 import numpy as np
-import pigpio
-import RPi.GPIO as GPIO
 from Config import ServoParams, PWMParams
 from compute_unparallel_link_knee import compute_unparallel_link_knee
 
 LED_GREEN_GPIO = 0
 LED_BLUE_GPIO = 1
 
-class DummyPigpio:
-   def set_PWM_frequency(self, user_gpio, frequency):
-       return int(0)
-   
-   def set_PWM_range(self, user_gpio, range_):
-       return int(0)
-   
-   def set_PWM_dutycycle(self, user_gpio, dutycycle):
-       return int(0)
+if ConfigEx.SERVO_DISABLE:
+    class DummyGPIO:
+        BCM = OUT = None
+        def setmode(self, mode):
+            pass
+        def setup(self, channel, mode):
+            pass
+        def output(self, channel, value):
+            pass
+    class DummyPigpio:
+        def set_PWM_frequency(self, user_gpio, frequency):
+            return 0
+        def set_PWM_range(self, user_gpio, range_):
+            return 0
+        def set_PWM_dutycycle(self, user_gpio, dutycycle):
+            return 0
+    GPIO = DummyGPIO()
+    create_pwm = DummyPigpio
+
+else:
+    import pigpio
+    import RPi.GPIO as GPIO
+    create_pwm = pigpio.pi
 
 class HardwareInterface:
     def __init__(self, config):
@@ -29,8 +42,7 @@ class HardwareInterface:
         print('GPIO LED BLUE  [ ', LED_BLUE_GPIO, 'pin ]', sep='')
 
         self.config = config
-        self.pigpio = pigpio.pi()
-        # self.pigpio = DummyPigpio()    # for debug run
+        self.pigpio = create_pwm()
         self.pwm_params = PWMParams()
         self.servo_params = ServoParams()
         self.initialize_pwm()
