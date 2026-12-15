@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mujoco model="PrintPupper scene">
+    <include file="printpupper.xml" />
+    <asset>
+        <texture name="floor_checker" type="2d" builtin="checker" rgb1="0.2 0.3 0.4" rgb2="0.1 0.2 0.3" width="300" height="300" />
+        <material name="floor_material" texture="floor_checker" texuniform="true" texrepeat="5 5" reflectance="0" />
+    </asset>
+    <worldbody>
+        <light pos="0 0 2" dir="0 0 -1" directional="true" />
+        <geom name="floor" type="plane" size="0 0 0.05" material="floor_material" />
+    </worldbody>
+</mujoco>

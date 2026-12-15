@@ -1,0 +1,115 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mujoco model="PrintPupper">
+    <compiler angle="radian" meshdir="assets" inertiafromgeom="false" />
+    <option timestep="0.001" integrator="implicitfast" />
+    <default>
+        <joint type="hinge" damping="0.3" armature="0.0001" frictionloss="0.02" limited="true" />
+        <position kp="50" forcerange="-3.4 3.4" forcelimited="true" ctrllimited="true" />
+        <default class="rubber_foot">
+            <geom priority="1" solref="0.01 1" />
+        </default>
+    </default>
+    <asset>
+        <mesh name="pp_vm_body" file="pp_vm_body.stl" scale="0.001 0.001 0.001" />
+        <mesh name="pp_vm_footcollision" file="pp_vm_footcollision.stl" scale="0.001 0.001 0.001" />
+        <mesh name="pp_vm_hip_FL" file="pp_vm_hip_FL.stl" scale="0.001 0.001 0.001" />
+        <mesh name="pp_vm_hip_FR" file="pp_vm_hip_FR.stl" scale="0.001 0.001 0.001" />
+        <mesh name="pp_vm_hip_BL" file="pp_vm_hip_BL.stl" scale="0.001 0.001 0.001" />
+        <mesh name="pp_vm_hip_BR" file="pp_vm_hip_BR.stl" scale="0.001 0.001 0.001" />
+        <mesh name="pp_vm_upperleg_L" file="pp_vm_upperleg_L.stl" scale="0.001 0.001 0.001" />
+        <mesh name="pp_vm_upperleg_R" file="pp_vm_upperleg_R.stl" scale="0.001 0.001 0.001" />
+        <mesh name="pp_vm_lowerleg_LR" file="pp_vm_lowerleg_LR.stl" scale="0.001 0.001 0.001" />
+    </asset>
+    <worldbody>
+        <body name="Body" pos="0 0 0.26">
+            <freejoint />
+            <inertial pos="-0.002 0 -0.015" mass="0.84" diaginertia="1.526e-3 5.831e-3 6.671e-3" />
+            <geom type="mesh" mesh="pp_vm_body" contype="1" conaffinity="1" rgba="0.65 0.65 0.65 1" group="0" />
+            <body name="FL_Hip" pos="0.1 0.045 0">
+                <joint name="FL_Hip" axis="1 0 0" range="-0.786 0.786" />
+                <inertial pos="0.008 0.009 -0.012" mass="0.19" diaginertia="1.030117e-4 1.254792e-4 1.326992e-4" />
+                <geom type="mesh" mesh="pp_vm_hip_FL" contype="0" conaffinity="0" rgba="0.35 0.75 1.0 1" group="0" />
+                <body name="FL_Leg" pos="0 0.045 0">
+                    <joint name="FL_Leg" axis="0 1 0" range="-0.786 1.5" />
+                    <inertial pos="0 0 -0.052" mass="0.035" diaginertia="4.952792e-5 5.111458e-5 2.059167e-6" />
+                    <geom type="mesh" mesh="pp_vm_upperleg_L" contype="0" conaffinity="0" rgba="1.0 0.50 0.10 1" group="0" />
+                    <body name="FL_Knee" pos="0 0 -0.11">
+                        <joint name="FL_Knee" axis="0 1 0" range="-2.617993878 -0.523598776" />
+                        <inertial pos="0 0 -0.06" mass="0.04" diaginertia="6.102e-5 6.483333e-5 4.353333e-6" />
+                        <geom type="mesh" mesh="pp_vm_lowerleg_LR" contype="1" conaffinity="1" rgba="1.0 0.50 0.10 1" group="0" />
+                        <geom class="rubber_foot" type="mesh" mesh="pp_vm_footcollision" contype="1" conaffinity="1" rgba="0.20 0.20 0.20 1" group="0" pos="0 0 -0.12" />
+                    </body>
+                </body>
+            </body>
+            <body name="FR_Hip" pos="0.1 -0.045 0">
+                <joint name="FR_Hip" axis="1 0 0" range="-0.786 0.786" />
+                <inertial pos="0.008 -0.009 -0.012" mass="0.19" diaginertia="1.030117e-4 1.254792e-4 1.326992e-4" />
+                <geom type="mesh" mesh="pp_vm_hip_FR" contype="0" conaffinity="0" rgba="0.35 0.75 1.0 1" group="0" />
+                <body name="FR_Leg" pos="0 -0.045 0">
+                    <joint name="FR_Leg" axis="0 1 0" range="-0.786 1.5" />
+                    <inertial pos="0 0 -0.052" mass="0.035" diaginertia="4.952792e-5 5.111458e-5 2.059167e-6" />
+                    <geom type="mesh" mesh="pp_vm_upperleg_R" contype="0" conaffinity="0" rgba="1.0 0.50 0.10 1" group="0" />
+                    <body name="FR_Knee" pos="0 0 -0.11">
+                        <joint name="FR_Knee" axis="0 1 0" range="-2.617993878 -0.523598776" />
+                        <inertial pos="0 0 -0.06" mass="0.04" diaginertia="6.102e-5 6.483333e-5 4.353333e-6" />
+                        <geom type="mesh" mesh="pp_vm_lowerleg_LR" contype="1" conaffinity="1" rgba="1.0 0.50 0.10 1" group="0" />
+                        <geom class="rubber_foot" type="mesh" mesh="pp_vm_footcollision" contype="1" conaffinity="1" rgba="0.20 0.20 0.20 1" group="0" pos="0 0 -0.12" />
+                    </body>
+                </body>
+            </body>
+            <body name="BL_Hip" pos="-0.1 0.045 0">
+                <joint name="BL_Hip" axis="1 0 0" range="-0.786 0.786" />
+                <inertial pos="0.008 0.009 -0.012" mass="0.19" diaginertia="1.030117e-4 1.254792e-4 1.326992e-4" />
+                <geom type="mesh" mesh="pp_vm_hip_BL" contype="0" conaffinity="0" rgba="0.35 0.75 1.0 1" group="0" />
+                <body name="BL_Leg" pos="0 0.045 0">
+                    <joint name="BL_Leg" axis="0 1 0" range="-0.786 1.5" />
+                    <inertial pos="0 0 -0.052" mass="0.035" diaginertia="4.952792e-5 5.111458e-5 2.059167e-6" />
+                    <geom type="mesh" mesh="pp_vm_upperleg_L" contype="0" conaffinity="0" rgba="1.0 0.50 0.10 1" group="0" />
+                    <body name="BL_Knee" pos="0 0 -0.11">
+                        <joint name="BL_Knee" axis="0 1 0" range="-2.617993878 -0.523598776" />
+                        <inertial pos="0 0 -0.06" mass="0.04" diaginertia="6.102e-5 6.483333e-5 4.353333e-6" />
+                        <geom type="mesh" mesh="pp_vm_lowerleg_LR" contype="1" conaffinity="1" rgba="1.0 0.50 0.10 1" group="0" />
+                        <geom class="rubber_foot" type="mesh" mesh="pp_vm_footcollision" contype="1" conaffinity="1" rgba="0.20 0.20 0.20 1" group="0" pos="0 0 -0.12" />
+                    </body>
+                </body>
+            </body>
+            <body name="BR_Hip" pos="-0.1 -0.045 0">
+                <joint name="BR_Hip" axis="1 0 0" range="-0.786 0.786" />
+                <inertial pos="0.008 -0.009 -0.012" mass="0.19" diaginertia="1.030117e-4 1.254792e-4 1.326992e-4" />
+                <geom type="mesh" mesh="pp_vm_hip_BR" contype="0" conaffinity="0" rgba="0.35 0.75 1.0 1" group="0" />
+                <body name="BR_Leg" pos="0 -0.045 0">
+                    <joint name="BR_Leg" axis="0 1 0" range="-0.786 1.5" />
+                    <inertial pos="0 0 -0.052" mass="0.035" diaginertia="4.952792e-5 5.111458e-5 2.059167e-6" />
+                    <geom type="mesh" mesh="pp_vm_upperleg_R" contype="0" conaffinity="0" rgba="1.0 0.50 0.10 1" group="0" />
+                    <body name="BR_Knee" pos="0 0 -0.11">
+                        <joint name="BR_Knee" axis="0 1 0" range="-2.617993878 -0.523598776" />
+                        <inertial pos="0 0 -0.06" mass="0.04" diaginertia="6.102e-5 6.483333e-5 4.353333e-6" />
+                        <geom type="mesh" mesh="pp_vm_lowerleg_LR" contype="1" conaffinity="1" rgba="1.0 0.50 0.10 1" group="0" />
+                        <geom class="rubber_foot" type="mesh" mesh="pp_vm_footcollision" contype="1" conaffinity="1" rgba="0.20 0.20 0.20 1" group="0" pos="0 0 -0.12" />
+                    </body>
+                </body>
+            </body>
+        </body>
+    </worldbody>
+    <actuator>
+        <position name="FL_Hip" joint="FL_Hip" ctrlrange="-0.786 0.786" />
+        <position name="FL_Leg" joint="FL_Leg" ctrlrange="-0.786 1.5" />
+        <position name="FL_Knee" joint="FL_Knee" ctrlrange="-2.617993878 -0.523598776" />
+        <position name="FR_Hip" joint="FR_Hip" ctrlrange="-0.786 0.786" />
+        <position name="FR_Leg" joint="FR_Leg" ctrlrange="-0.786 1.5" />
+        <position name="FR_Knee" joint="FR_Knee" ctrlrange="-2.617993878 -0.523598776" />
+        <position name="BL_Hip" joint="BL_Hip" ctrlrange="-0.786 0.786" />
+        <position name="BL_Leg" joint="BL_Leg" ctrlrange="-0.786 1.5" />
+        <position name="BL_Knee" joint="BL_Knee" ctrlrange="-2.617993878 -0.523598776" />
+        <position name="BR_Hip" joint="BR_Hip" ctrlrange="-0.786 0.786" />
+        <position name="BR_Leg" joint="BR_Leg" ctrlrange="-0.786 1.5" />
+        <position name="BR_Knee" joint="BR_Knee" ctrlrange="-2.617993878 -0.523598776" />
+    </actuator>
+    <custom>
+        <numeric name="servo_max_velocity" data="9.5" />
+    </custom>
+    <keyframe>
+        <key name="home" qpos="0 0 0.30 1 0 0 0 0.000 1.048 -1.571 0.000 1.048 -1.571 0.000 1.048 -1.571 0.000 1.048 -1.571"
+             ctrl="0.000 1.048 -1.571 0.000 1.048 -1.571 0.000 1.048 -1.571 0.000 1.048 -1.571" />
+    </keyframe>
+</mujoco>
