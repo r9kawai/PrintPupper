@@ -1,0 +1,52 @@
+import json
+import os
+from uuid import uuid4
+
+import zmq
+
+
+class MujocoInterface:
+    """Publish uncorrected PrintPupper joint targets in radians."""
+
+    # Column and row order of state.joint_angles.
+    LEG_NAMES = ("FR", "FL", "BR", "BL")
+    AXIS_NAMES = ("Hip", "Leg", "Knee")
+
+    def __init__(self):
+        endpoint = os.environ.get("PRINTPUPPER_MUJOCO_BIND", "tcp://127.0.0.1:5555")
+        self._session_id = uuid4().hex
+        self._sequence = 0
+        self._socket = zmq.Context.instance().socket(zmq.PUB)
+        self._socket.setsockopt(zmq.LINGER, 0)
+        self._socket.setsockopt(zmq.SNDHWM, 1)
+        try:
+            self._socket.bind(endpoint)
+        except zmq.ZMQError:
+            self.close()
+            raise
+
+    def set_actuator_positions(self, joint_angles):
+        positions = {
+            f"{leg}_{axis}": float(joint_angles[axis_index, leg_index])
+            for leg_index, leg in enumerate(self.LEG_NAMES)
+            for axis_index, axis in enumerate(self.AXIS_NAMES)
+        }
+        self._sequence += 1
+        message = {
+            "version": 1,
+            "session_id": self._session_id,
+            "sequence": self._sequence,
+            "positions_rad": positions,
+        }
+        try:
+            payload = json.dumps(message, allow_nan=False).encode("utf-8")
+        except ValueError:
+            # Skip an invalid frame and leave the hardware control path active.
+            return
+        try:
+            self._socket.send(payload, flags=zmq.DONTWAIT)
+        except zmq.Again:
+            pass
+
+    def close(self):
+        self._socket.close()

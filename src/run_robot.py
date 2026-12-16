@@ -6,11 +6,26 @@ from JoystickInterface import JoystickInterface
 from State import State
 from HardwareInterface import HardwareInterface
 from Config import Configuration
+from ConfigEx import ConfigEx
 from Kinematics import four_legs_inverse_kinematics
 from State import RState, State
 from run_robot_caliblate_mode_2 import run_robot_caliblate_mode
 
-def main(use_imu=False):
+def main():
+    mujoco_interface = None
+    if ConfigEx.MUJOCO_RUN:
+        from MujocoInterface import MujocoInterface
+
+        mujoco_interface = MujocoInterface()
+
+    try:
+        run_robot(mujoco_interface)
+    finally:
+        if mujoco_interface is not None:
+            mujoco_interface.close()
+
+
+def run_robot(mujoco_interface):
     # Create config
     config = Configuration()
     hardware_interface = HardwareInterface(config)
@@ -69,6 +84,9 @@ def main(use_imu=False):
 
             # Step the controller forward by dt
             controller.run(state, command)
+
+            if mujoco_interface is not None:
+                mujoco_interface.set_actuator_positions(state.joint_angles)
 
             # Update the pwm widths going to the servos
             hardware_interface.set_actuator_positions(state.joint_angles)
