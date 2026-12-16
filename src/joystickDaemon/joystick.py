@@ -1,8 +1,16 @@
+from pathlib import Path
+import sys
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+from ConfigEx import ConfigEx
+
 import os
-from socket import socket, AF_INET, SOCK_STREAM
+from socket import socket, AF_INET, SOCK_STREAM, SO_REUSEADDR, SOL_SOCKET
 import select
 import pickle
-from PS4Joystick import Joystick
+
+if not ConfigEx.MUJOCO_RUN:
+    from PS4Joystick import Joystick
+
 from USBJoystick import USBJoystick
 import time
 
@@ -11,6 +19,25 @@ JOYSOCK_HOST = 'localhost'
 JOYSOCK_PORT = 51000
 JOYSOCK_MAX_DATA = 2048
 DEVJS0_PATH = '/dev/input/js0'
+
+
+# socket cleanup
+import atexit
+import signal
+def socket_cleanup(sock):
+    def cleanup(*args):
+        try:
+            sock.close()
+        except Exception:
+            pass
+        if args:
+            os._exit(0)
+    atexit.register(cleanup)
+    signal.signal(signal.SIGINT, cleanup)
+    signal.signal(signal.SIGTERM, cleanup)
+    if hasattr(signal, "SIGTSTP"):
+        signal.signal(signal.SIGTSTP, cleanup)
+
 
 class SwJoy:
     def __init__(self, ps4_usb, devpath):
@@ -23,7 +50,9 @@ class SwJoy:
 def forPS4orUSBjoystick(ps4_usb, devpath):
     print('joy > socket listen...', JOYSOCK_PORT)
     joysock = socket(AF_INET, SOCK_STREAM)
+    joysock.setsockopt(SOL_SOCKET, SO_REUSEADDR, 1)
     joysock.bind((JOYSOCK_HOST, JOYSOCK_PORT))
+    socket_cleanup(joysock)
     joysock.listen()
     joysock_connect = False
 
@@ -177,6 +206,9 @@ if __name__ == '__main__':
     if os.path.exists(DEVJS0_PATH):
         print('joystick.py forUSBjoystick')
     else:
+        if ConfigEx.MUJOCO_RUN:
+            print('no joystick on', DEVJS0_PATH)
+            os._exit(1)
         print('joystick.py forPS4joystick')
         ps4_usb = True
 
