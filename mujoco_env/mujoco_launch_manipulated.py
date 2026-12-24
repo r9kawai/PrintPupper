@@ -1,6 +1,6 @@
-import argparse
 import json
 import math
+import os
 from pathlib import Path
 import time
 
@@ -63,7 +63,8 @@ def decode_targets(payload, calibration):
             angle = positions[name]
             if type(angle) not in (int, float) or not math.isfinite(angle):
                 return None
-            target = home + direction * (angle - reference)
+            # target = home + direction * (angle - reference)
+            target = direction * angle
             targets[actuator_id] = max(limits[0], min(limits[1], target))
         return targets
     except (ValueError, TypeError, KeyError, OverflowError):
@@ -112,13 +113,7 @@ def run_simulation(model, data, calibration, subscriber, viewer):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Simulate live PrintPupper joint commands.")
-    parser.add_argument(
-        "--connect",
-        default="tcp://127.0.0.1:5555",
-        help="PrintPupper ZeroMQ publisher endpoint (default: %(default)s)",
-    )
-    args = parser.parse_args()
+    endpoint = os.environ.get("PRINTPUPPER_MUJOCO_BIND", "tcp://127.0.0.1:5555")
     model, data, calibration = load_simulation()
 
     try:
@@ -126,7 +121,7 @@ def main():
             subscriber.setsockopt(zmq.LINGER, 0)
             subscriber.setsockopt(zmq.CONFLATE, 1)
             subscriber.setsockopt(zmq.SUBSCRIBE, b"")
-            subscriber.connect(args.connect)
+            subscriber.connect(endpoint)
             with mujoco.viewer.launch_passive(model, data) as viewer:
                 run_simulation(model, data, calibration, subscriber, viewer)
     except KeyboardInterrupt:

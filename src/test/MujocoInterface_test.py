@@ -1,5 +1,5 @@
-import argparse
 import json
+import os
 
 import zmq
 
@@ -18,18 +18,12 @@ def format_positions(positions):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Display PrintPupper joint targets in radians.")
-    parser.add_argument(
-        "--connect",
-        default="tcp://127.0.0.1:5555",
-        help="ZeroMQ publisher endpoint (default: %(default)s)",
-    )
-    args = parser.parse_args()
+    endpoint = os.environ.get("PRINTPUPPER_MUJOCO_BIND", "tcp://127.0.0.1:5555")
 
     with zmq.Context() as context, context.socket(zmq.SUB) as subscriber:
         subscriber.setsockopt(zmq.LINGER, 0)
         subscriber.setsockopt(zmq.SUBSCRIBE, b"")
-        subscriber.connect(args.connect)
+        subscriber.connect(endpoint)
         try:
             while True:
                 # A finite poll lets Python handle Ctrl+C even when no frames arrive.

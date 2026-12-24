@@ -1,4 +1,5 @@
 import json
+import math
 import os
 from uuid import uuid4
 
@@ -6,7 +7,7 @@ import zmq
 
 
 class MujocoInterface:
-    """Publish uncorrected PrintPupper joint targets in radians."""
+    """Publish PrintPupper joint targets with parent-relative knees, in radians."""
 
     # Column and row order of state.joint_angles.
     LEG_NAMES = ("FR", "FL", "BR", "BL")
@@ -31,6 +32,10 @@ class MujocoInterface:
             for leg_index, leg in enumerate(self.LEG_NAMES)
             for axis_index, axis in enumerate(self.AXIS_NAMES)
         }
+        # Convert the leg-link interior angle to a parent-relative knee rotation.
+        for leg in self.LEG_NAMES:
+            positions[f"{leg}_Knee"] -= math.pi
+
         self._sequence += 1
         message = {
             "version": 1,
