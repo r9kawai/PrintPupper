@@ -86,7 +86,8 @@ def run_robot(mujoco_interface):
             controller.run(state, command)
 
             if mujoco_interface is not None:
-                mujoco_interface.set_actuator_positions(state.joint_angles)
+                mujoco_interface.set(state, command)
+                mujoco_interface.send()
 
             # Update the pwm widths going to the servos
             hardware_interface.set_actuator_positions(state.joint_angles)

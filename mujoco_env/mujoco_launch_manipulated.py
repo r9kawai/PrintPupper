@@ -10,14 +10,6 @@ import mujoco.viewer
 import zmq
 
 
-# Provisional calibration: PP neutral command (rad) and direction for each axis.
-# Each PP neutral value maps to the corresponding MJCF home control value.
-PP_REFERENCE_RAD = {
-    "FL": (0.11871797, 0.66404655, 1.69284150),
-    "FR": (-0.11871797, 0.66404655, 1.69284150),
-    "BL": (0.11871797, 0.78606965, 1.68216275),
-    "BR": (-0.11871797, 0.78606965, 1.68216275),
-}
 AXIS_NAMES = ("Hip", "Leg", "Knee")
 AXIS_DIRECTION = {
     "FL": {"Hip": +1, "Leg": +1, "Knee": +1},
@@ -27,6 +19,11 @@ AXIS_DIRECTION = {
 }
 COMMAND_TIMEOUT = 0.5
 DISPLAY_PERIOD = 1 / 60
+TELEMETRY_PERIOD = 1 / 5
+TELEMETRY_LABELS = (
+    "Mode\nCmd X (m/s)\nCmd Y (m/s)\nCmd yaw (rad/s)\n"
+    "Cmd pitch (rad)\nCmd height (m)"
+)
 
 
 def load_simulation():
@@ -37,21 +34,19 @@ def load_simulation():
     mujoco.mj_resetDataKeyframe(model, data, home_id)
     mujoco.mj_forward(model, data)
     calibration = {}
-    for leg, references in PP_REFERENCE_RAD.items():
-        for axis, reference in zip(AXIS_NAMES, references):
+    for leg, directions in AXIS_DIRECTION.items():
+        for axis in AXIS_NAMES:
             name = f"{leg}_{axis}"
             actuator = model.actuator(name)
             calibration[name] = (
                 actuator.id,
-                reference,
-                AXIS_DIRECTION[leg][axis],
-                float(data.ctrl[actuator.id]),
+                directions[axis],
                 tuple(actuator.ctrlrange),
             )
     return model, data, calibration
 
 
-def decode_targets(payload, calibration):
+def decode_command(payload, calibration):
     try:
         frame = json.loads(payload)
         if frame["version"] != 1:
@@ -60,24 +55,53 @@ def decode_targets(payload, calibration):
         if set(positions) != calibration.keys():
             return None
         targets = {}
-        for name, (actuator_id, reference, direction, home, limits) in calibration.items():
+        for name, (actuator_id, direction, limits) in calibration.items():
             angle = positions[name]
             if type(angle) not in (int, float) or not math.isfinite(angle):
                 return None
-            # target = home + direction * (angle - reference)
             target = direction * angle
             targets[actuator_id] = max(limits[0], min(limits[1], target))
-        return targets
+        return targets, frame
     except (ValueError, TypeError, KeyError, OverflowError):
         return None
 
 
-def run_simulation(model, data, calibration, subscriber, viewer, follow_body):
+def format_telemetry_number(value):
+    if type(value) in (int, float) and -1000 < value < 1000:
+        text = f"{value:+08.3f}"
+        if len(text) == 8:
+            return text
+    return "--------"
+
+
+def format_telemetry(frame):
+    mode = frame.get("mode")
+    if not isinstance(mode, str) or mode not in ("DEACT", "REST", "TROT", "HANDS"):
+        mode = "-----"
+
+    velocity = frame.get("horizontal_velocity")
+    if not isinstance(velocity, list) or len(velocity) != 2:
+        velocity = [None, None]
+
+    return "\n".join((
+        f"{mode:<8}",
+        format_telemetry_number(velocity[0]),
+        format_telemetry_number(velocity[1]),
+        format_telemetry_number(frame.get("yaw_rate")),
+        format_telemetry_number(frame.get("pitch")),
+        format_telemetry_number(frame.get("height")),
+    ))
+
+
+def run_simulation(model, data, calibration, subscriber, viewer, follow_body, show_telemetry):
     body_id = model.body("Body").id
     follow_height = float(data.xpos[body_id, 2])
     last_command = None
+    telemetry = {}
     previous_tick = time.monotonic()
     next_display = previous_tick
+    next_telemetry_check = previous_tick
+    displayed_telemetry = None
     step_budget = 0.0
     timestep = model.opt.timestep
     print("Waiting for PrintPupper joint commands...", flush=True)
@@ -87,12 +111,14 @@ def run_simulation(model, data, calibration, subscriber, viewer, follow_body):
         was_active = last_command is not None
         if was_active and now - last_command >= COMMAND_TIMEOUT:
             last_command = None
+            telemetry = {}
             step_budget = 0.0
             print("Joint command timeout. Waiting for PrintPupper...", flush=True)
 
         if subscriber.poll(0):
-            targets = decode_targets(subscriber.recv(), calibration)
-            if targets is not None:
+            decoded = decode_command(subscriber.recv(), calibration)
+            if decoded is not None:
+                targets, telemetry = decoded
                 for actuator_id, target in targets.items():
                     data.ctrl[actuator_id] = target
                 if last_command is None:
@@ -115,6 +141,20 @@ def run_simulation(model, data, calibration, subscriber, viewer, follow_body):
                     viewer.cam.type = mujoco.mjtCamera.mjCAMERA_FREE
                     viewer.cam.lookat[:2] = data.xpos[body_id, :2]
                     viewer.cam.lookat[2] = follow_height
+            if now >= next_telemetry_check:
+                text = format_telemetry(telemetry) if show_telemetry.is_set() else None
+                if text != displayed_telemetry:
+                    if text is None:
+                        viewer.clear_texts()
+                    else:
+                        viewer.set_texts((
+                            mujoco.mjtFontScale.mjFONTSCALE_100,
+                            mujoco.mjtGridPos.mjGRID_TOPRIGHT,
+                            TELEMETRY_LABELS,
+                            text,
+                        ))
+                    displayed_telemetry = text
+                next_telemetry_check = time.monotonic() + TELEMETRY_PERIOD
             viewer.sync()
             next_display = now + DISPLAY_PERIOD
         time.sleep(0.001)
@@ -125,13 +165,20 @@ def main():
     model, data, calibration = load_simulation()
     follow_body = Event()
     follow_body.set()
+    show_telemetry = Event()
+    show_telemetry.set()
 
-    def toggle_follow(keycode):
+    def handle_key(keycode):
         if keycode == ord("F"):
-            if follow_body.is_set():
-                follow_body.clear()
-            else:
-                follow_body.set()
+            setting = follow_body
+        elif keycode == ord("T"):
+            setting = show_telemetry
+        else:
+            return
+        if setting.is_set():
+            setting.clear()
+        else:
+            setting.set()
 
     try:
         with zmq.Context() as context, context.socket(zmq.SUB) as subscriber:
@@ -139,8 +186,8 @@ def main():
             subscriber.setsockopt(zmq.CONFLATE, 1)
             subscriber.setsockopt(zmq.SUBSCRIBE, b"")
             subscriber.connect(endpoint)
-            with mujoco.viewer.launch_passive(model, data, key_callback=toggle_follow) as viewer:
-                run_simulation(model, data, calibration, subscriber, viewer, follow_body)
+            with mujoco.viewer.launch_passive(model, data, key_callback=handle_key) as viewer:
+                run_simulation(model, data, calibration, subscriber, viewer, follow_body, show_telemetry)
     except KeyboardInterrupt:
         pass
 
