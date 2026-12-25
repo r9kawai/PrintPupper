@@ -22,9 +22,10 @@
     </asset>
     <worldbody>
         <body name="Body" pos="0 0 0.26">
+            <light name="body_shadow_light" mode="track" pos="0 0 2" dir="0 0 -1" directional="true" />
             <freejoint />
             <inertial pos="-0.002 0 -0.015" mass="0.84" diaginertia="1.526e-3 5.831e-3 6.671e-3" />
-            <geom type="mesh" mesh="pp_vm_body" contype="1" conaffinity="1" rgba="0.65 0.65 0.65 1" group="0" />
+            <geom type="mesh" mesh="pp_vm_body" contype="1" conaffinity="0" rgba="0.65 0.65 0.65 1" group="0" />
             <body name="FL_Hip" pos="0.1 0.045 0">
                 <joint name="FL_Hip" axis="1 0 0" range="-0.786 0.786" />
                 <inertial pos="0.008 0.009 -0.012" mass="0.19" diaginertia="1.030117e-4 1.254792e-4 1.326992e-4" />
@@ -32,12 +33,12 @@
                 <body name="FL_Leg" pos="0 0.045 0">
                     <joint name="FL_Leg" axis="0 1 0" range="-0.786 1.5" />
                     <inertial pos="0 0 -0.052" mass="0.035" diaginertia="4.952792e-5 5.111458e-5 2.059167e-6" />
-                    <geom type="mesh" mesh="pp_vm_upperleg_L" contype="0" conaffinity="0" rgba="1.0 0.50 0.10 1" group="0" />
+                    <geom type="mesh" mesh="pp_vm_upperleg_L" contype="1" conaffinity="0" rgba="1.0 0.50 0.10 1" group="0" />
                     <body name="FL_Knee" pos="0 0 -0.11">
                         <joint name="FL_Knee" axis="0 1 0" range="-2.617993878 -0.523598776" />
                         <inertial pos="0 0 -0.06" mass="0.04" diaginertia="6.102e-5 6.483333e-5 4.353333e-6" />
-                        <geom type="mesh" mesh="pp_vm_lowerleg_LR" contype="1" conaffinity="1" rgba="1.0 0.50 0.10 1" group="0" />
-                        <geom class="rubber_foot" type="mesh" mesh="pp_vm_footcollision" contype="1" conaffinity="1" rgba="0.20 0.20 0.20 1" group="0" pos="0 0 -0.12" />
+                        <geom type="mesh" mesh="pp_vm_lowerleg_LR" contype="1" conaffinity="0" rgba="1.0 0.50 0.10 1" group="0" />
+                        <geom class="rubber_foot" type="mesh" mesh="pp_vm_footcollision" contype="1" conaffinity="0" rgba="0.20 0.20 0.20 1" group="0" pos="0 0 -0.12" />
                     </body>
                 </body>
             </body>
@@ -48,12 +49,12 @@
                 <body name="FR_Leg" pos="0 -0.045 0">
                     <joint name="FR_Leg" axis="0 1 0" range="-0.786 1.5" />
                     <inertial pos="0 0 -0.052" mass="0.035" diaginertia="4.952792e-5 5.111458e-5 2.059167e-6" />
-                    <geom type="mesh" mesh="pp_vm_upperleg_R" contype="0" conaffinity="0" rgba="1.0 0.50 0.10 1" group="0" />
+                    <geom type="mesh" mesh="pp_vm_upperleg_R" contype="1" conaffinity="0" rgba="1.0 0.50 0.10 1" group="0" />
                     <body name="FR_Knee" pos="0 0 -0.11">
                         <joint name="FR_Knee" axis="0 1 0" range="-2.617993878 -0.523598776" />
                         <inertial pos="0 0 -0.06" mass="0.04" diaginertia="6.102e-5 6.483333e-5 4.353333e-6" />
-                        <geom type="mesh" mesh="pp_vm_lowerleg_LR" contype="1" conaffinity="1" rgba="1.0 0.50 0.10 1" group="0" />
-                        <geom class="rubber_foot" type="mesh" mesh="pp_vm_footcollision" contype="1" conaffinity="1" rgba="0.20 0.20 0.20 1" group="0" pos="0 0 -0.12" />
+                        <geom type="mesh" mesh="pp_vm_lowerleg_LR" contype="1" conaffinity="0" rgba="1.0 0.50 0.10 1" group="0" />
+                        <geom class="rubber_foot" type="mesh" mesh="pp_vm_footcollision" contype="1" conaffinity="0" rgba="0.20 0.20 0.20 1" group="0" pos="0 0 -0.12" />
                     </body>
                 </body>
             </body>
@@ -64,12 +65,12 @@
                 <body name="BL_Leg" pos="0 0.045 0">
                     <joint name="BL_Leg" axis="0 1 0" range="-0.786 1.5" />
                     <inertial pos="0 0 -0.052" mass="0.035" diaginertia="4.952792e-5 5.111458e-5 2.059167e-6" />
-                    <geom type="mesh" mesh="pp_vm_upperleg_L" contype="0" conaffinity="0" rgba="1.0 0.50 0.10 1" group="0" />
+                    <geom type="mesh" mesh="pp_vm_upperleg_L" contype="1" conaffinity="0" rgba="1.0 0.50 0.10 1" group="0" />
                     <body name="BL_Knee" pos="0 0 -0.11">
                         <joint name="BL_Knee" axis="0 1 0" range="-2.617993878 -0.523598776" />
                         <inertial pos="0 0 -0.06" mass="0.04" diaginertia="6.102e-5 6.483333e-5 4.353333e-6" />
-                        <geom type="mesh" mesh="pp_vm_lowerleg_LR" contype="1" conaffinity="1" rgba="1.0 0.50 0.10 1" group="0" />
-                        <geom class="rubber_foot" type="mesh" mesh="pp_vm_footcollision" contype="1" conaffinity="1" rgba="0.20 0.20 0.20 1" group="0" pos="0 0 -0.12" />
+                        <geom type="mesh" mesh="pp_vm_lowerleg_LR" contype="1" conaffinity="0" rgba="1.0 0.50 0.10 1" group="0" />
+                        <geom class="rubber_foot" type="mesh" mesh="pp_vm_footcollision" contype="1" conaffinity="0" rgba="0.20 0.20 0.20 1" group="0" pos="0 0 -0.12" />
                     </body>
                 </body>
             </body>
@@ -80,12 +81,12 @@
                 <body name="BR_Leg" pos="0 -0.045 0">
                     <joint name="BR_Leg" axis="0 1 0" range="-0.786 1.5" />
                     <inertial pos="0 0 -0.052" mass="0.035" diaginertia="4.952792e-5 5.111458e-5 2.059167e-6" />
-                    <geom type="mesh" mesh="pp_vm_upperleg_R" contype="0" conaffinity="0" rgba="1.0 0.50 0.10 1" group="0" />
+                    <geom type="mesh" mesh="pp_vm_upperleg_R" contype="1" conaffinity="0" rgba="1.0 0.50 0.10 1" group="0" />
                     <body name="BR_Knee" pos="0 0 -0.11">
                         <joint name="BR_Knee" axis="0 1 0" range="-2.617993878 -0.523598776" />
                         <inertial pos="0 0 -0.06" mass="0.04" diaginertia="6.102e-5 6.483333e-5 4.353333e-6" />
-                        <geom type="mesh" mesh="pp_vm_lowerleg_LR" contype="1" conaffinity="1" rgba="1.0 0.50 0.10 1" group="0" />
-                        <geom class="rubber_foot" type="mesh" mesh="pp_vm_footcollision" contype="1" conaffinity="1" rgba="0.20 0.20 0.20 1" group="0" pos="0 0 -0.12" />
+                        <geom type="mesh" mesh="pp_vm_lowerleg_LR" contype="1" conaffinity="0" rgba="1.0 0.50 0.10 1" group="0" />
+                        <geom class="rubber_foot" type="mesh" mesh="pp_vm_footcollision" contype="1" conaffinity="0" rgba="0.20 0.20 0.20 1" group="0" pos="0 0 -0.12" />
                     </body>
                 </body>
             </body>

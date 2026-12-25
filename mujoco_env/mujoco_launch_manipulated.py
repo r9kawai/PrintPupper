@@ -2,6 +2,7 @@ import json
 import math
 import os
 from pathlib import Path
+from threading import Event
 import time
 
 import mujoco
@@ -71,7 +72,9 @@ def decode_targets(payload, calibration):
         return None
 
 
-def run_simulation(model, data, calibration, subscriber, viewer):
+def run_simulation(model, data, calibration, subscriber, viewer, follow_body):
+    body_id = model.body("Body").id
+    follow_height = float(data.xpos[body_id, 2])
     last_command = None
     previous_tick = time.monotonic()
     next_display = previous_tick
@@ -107,6 +110,11 @@ def run_simulation(model, data, calibration, subscriber, viewer):
         previous_tick = now
 
         if now >= next_display:
+            if follow_body.is_set():
+                with viewer.lock():
+                    viewer.cam.type = mujoco.mjtCamera.mjCAMERA_FREE
+                    viewer.cam.lookat[:2] = data.xpos[body_id, :2]
+                    viewer.cam.lookat[2] = follow_height
             viewer.sync()
             next_display = now + DISPLAY_PERIOD
         time.sleep(0.001)
@@ -115,6 +123,15 @@ def run_simulation(model, data, calibration, subscriber, viewer):
 def main():
     endpoint = os.environ.get("PRINTPUPPER_MUJOCO_BIND", "tcp://127.0.0.1:5555")
     model, data, calibration = load_simulation()
+    follow_body = Event()
+    follow_body.set()
+
+    def toggle_follow(keycode):
+        if keycode == ord("F"):
+            if follow_body.is_set():
+                follow_body.clear()
+            else:
+                follow_body.set()
 
     try:
         with zmq.Context() as context, context.socket(zmq.SUB) as subscriber:
@@ -122,8 +139,8 @@ def main():
             subscriber.setsockopt(zmq.CONFLATE, 1)
             subscriber.setsockopt(zmq.SUBSCRIBE, b"")
             subscriber.connect(endpoint)
-            with mujoco.viewer.launch_passive(model, data) as viewer:
-                run_simulation(model, data, calibration, subscriber, viewer)
+            with mujoco.viewer.launch_passive(model, data, key_callback=toggle_follow) as viewer:
+                run_simulation(model, data, calibration, subscriber, viewer, follow_body)
     except KeyboardInterrupt:
         pass
 

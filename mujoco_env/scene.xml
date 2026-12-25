@@ -6,7 +6,6 @@
         <material name="floor_material" texture="floor_checker" texuniform="true" texrepeat="5 5" reflectance="0" />
     </asset>
     <worldbody>
-        <light pos="0 0 2" dir="0 0 -1" directional="true" />
         <geom name="floor" type="plane" size="0 0 0.05" material="floor_material" />
     </worldbody>
 </mujoco>
